@@ -1,0 +1,60 @@
+
+198 packages are looking for funding
+  run `npm fund` for details
+
+16 vulnerabilities (11 moderate, 4 high, 1 critical)
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+
+> kirakustore-app@0.1.0 build
+> next build
+
+▲ Next.js 16.4.5 (Turbopack)
+✓ Running next.config.mjs took 13ms
+⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+- Experiments (use with caution):
+  · staleTimes
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.8s
+  Running TypeScript ...
+  Finished TypeScript in 6.7s ...
+  Collecting page data using 3 workers ...
+Error: Failed to collect configuration for /_not-found
+    at ignore-listed frames {
+  [cause]: Error [ZodError]: [
+    {
+      "code": "custom",
+      "path": [
+        "url"
+      ],
+      "message": "Supabase URL must be https"
+    }
+  ]
+      at <unknown> (lib/env.ts:10:17)
+      at <unknown> (lib/env.ts:15:1)
+      at <unknown> (lib/site.ts:4:30)
+      at module evaluation (app/layout.tsx:25:25)
+      at module evaluation (app/layout.tsx:33:99)
+     8 |
+     9 | export function readEnv(source: Record<string, string | undefined> = process.env) {
+  > 10 |   return schema.parse({
+       |                 ^
+    11 |     url: source.NEXT_PUBLIC_SUPABASE_URL,
+    12 |     key: source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    13 |     site: source.NEXT_PUBLIC_SITE_URL
+}
+
+> Build error occurred
+Error: Failed to collect page data for /_not-found
+    at ignore-listed frames {
+  type: 'Error'
+}
