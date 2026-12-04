@@ -22,19 +22,25 @@ jobs:
         env:
           BASE_URL: ${{ github.event.inputs.base_url }}
       - name: Encode mp4, gif, poster
+        shell: bash
         run: |
           mkdir -p output
-          ffmpeg -y -loglevel error -i raw/demo.webm -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart output/demo.mp4
-          for cfg in "12 800" "10 720" "8 640"; do
-            set -- $cfg
-            ffmpeg -y -loglevel error -i output/demo.mp4 -vf "fps=$1,scale=$2:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer" output/demo.gif
-            size=$(stat -c%s output/demo.gif)
-            echo "gif $cfg -> $size bytes"
-            [ "$size" -lt 9000000 ] && break
-          done
-          ffmpeg -y -loglevel error -ss 3 -i output/demo.mp4 -frames:v 1 output/poster.png
-          ls -la output
+          {
+            ffmpeg -version | head -1
+            ffmpeg -y -loglevel error -i raw/demo.webm -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart output/demo.mp4
+            ls -la raw output
+            for cfg in "12 800" "10 720" "8 640" "6 520" "5 440"; do
+              set -- $cfg
+              ffmpeg -y -loglevel error -i output/demo.mp4 -vf "fps=$1,scale=$2:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse=dither=bayer" output/demo.gif
+              size=$(stat -c%s output/demo.gif)
+              echo "gif fps=$1 w=$2 -> $size bytes"
+              if [ "$size" -lt 9000000 ]; then break; fi
+            done
+            ffmpeg -y -loglevel error -ss 3 -i output/demo.mp4 -frames:v 1 output/poster.png
+            ls -la output
+          } 2>&1 | tee output/encode.log
       - name: Commit output
+        if: always()
         run: |
           git config user.name recorder
           git config user.email recorder@users.noreply.github.com
