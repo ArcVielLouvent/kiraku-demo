@@ -29,7 +29,7 @@ jobs:
           mkdir -p output
           {
             ffmpeg -version | head -1
-            ffmpeg -y -loglevel error -i raw/demo.webm -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart output/demo.mp4
+            ffmpeg -y -loglevel error -ss 0.8 -i raw/demo.webm -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart output/demo.mp4
             ls -la raw output
             for cfg in "12 800" "10 720" "8 640" "6 520" "5 440"; do
               set -- $cfg
