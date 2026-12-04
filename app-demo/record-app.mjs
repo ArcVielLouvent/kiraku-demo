@@ -91,6 +91,16 @@ await shot('added');
 
 await step('connect AI tools page', async () => {
   await page.goto(`${BASE}/connect`, { waitUntil: 'domcontentloaded' });
+  // The demo runs locally; show the production address like real users see it.
+  await page.evaluate(({ from, to }) => {
+    const swap = () => {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) if (n.nodeValue.includes(from)) n.nodeValue = n.nodeValue.split(from).join(to);
+    };
+    swap();
+    new MutationObserver(swap).observe(document.body, { subtree: true, childList: true, characterData: true });
+  }, { from: BASE, to: 'https://kirakustore.com' });
   await pause(3000);
   await page.mouse.wheel(0, 420);
   await pause(2500);
