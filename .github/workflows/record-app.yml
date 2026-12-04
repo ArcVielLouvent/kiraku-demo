@@ -45,6 +45,9 @@ jobs:
           echo "SB_PUB=$(get PUBLISHABLE_KEY)" >> "$GITHUB_ENV"
           echo "SB_SERVICE=$(get SERVICE_ROLE_KEY)" >> "$GITHUB_ENV"
           echo "SB_SECRET=$(get SECRET_KEY)" >> "$GITHUB_ENV"
+      - name: Demo-only schema patch (repo migrations are behind production)
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -c "alter table public.api_tokens add column if not exists scope text not null default 'read' check (scope in ('read','write','read_write'));"
       - name: Seed demo user and library
         run: |
           KEY="${SB_SERVICE:-$SB_SECRET}"
