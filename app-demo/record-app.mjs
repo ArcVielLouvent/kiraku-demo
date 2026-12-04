@@ -12,11 +12,12 @@ fs.mkdirSync('output/shots', { recursive: true });
 const browser = await chromium.launch();
 const ctx = await browser.newContext({
   ignoreHTTPSErrors: true,
-  viewport: { width: 1280, height: 720 },
-  recordVideo: { dir: 'raw', size: { width: 1280, height: 720 } },
+  viewport: { width: 1600, height: 900 },
+  recordVideo: { dir: 'raw', size: { width: 1600, height: 900 } },
 });
 await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE }).catch(() => {});
 const page = await ctx.newPage();
+page.setDefaultTimeout(8000);
 page.on('pageerror', (e) => console.error('[pageerror]', e.message));
 const pause = (ms) => page.waitForTimeout(ms);
 let shotN = 0;
@@ -77,7 +78,8 @@ await shot('page-copy');
 await step('add a new item', async () => {
   const f = page.locator('#add-item');
   await f.scrollIntoViewIfNeeded();
-  await f.locator('select[name="kind"]').selectOption('prompt');
+  await f.locator('select[name="kind"]').evaluate((el) => { el.value = 'prompt'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await pause(500);
   await f.locator('input[name="tag"]').pressSequentially('writing', { delay: 40 });
   await f.locator('input[name="title"]').pressSequentially('Rewrite for clarity', { delay: 40 });
   await f.locator('textarea[name="body"]').pressSequentially('Rewrite the text below for a non-technical reader. Keep the meaning, cut the filler.', { delay: 18 });
