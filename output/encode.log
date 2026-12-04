@@ -1,1 +1,25 @@
-/home/runner/work/_temp/43c916cf-16cb-4582-8640-aa6ff008d454.sh: line 3: ffmpeg: command not found
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+output:
+total 4384
+drwxr-xr-x 2 runner runner    4096 Dec  4 07:11 .
+drwxr-xr-x 7 runner runner    4096 Dec  4 07:10 ..
+-rw-r--r-- 1 runner runner 4476426 Dec  4 07:11 demo.mp4
+-rw-r--r-- 1 runner runner      76 Dec  4 07:11 encode.log
+
+raw:
+total 8836
+drwxr-xr-x 2 runner runner    4096 Dec  4 07:11 .
+drwxr-xr-x 7 runner runner    4096 Dec  4 07:10 ..
+-rw-r--r-- 1 runner runner 9039408 Dec  4 07:11 demo.webm
+gif fps=12 w=800 -> 37408913 bytes
+gif fps=10 w=720 -> 29257195 bytes
+gif fps=8 w=640 -> 20292568 bytes
+gif fps=6 w=520 -> 13159628 bytes
+gif fps=5 w=440 -> 9051111 bytes
+total 13460
+drwxr-xr-x 2 runner runner    4096 Dec  4 07:12 .
+drwxr-xr-x 7 runner runner    4096 Dec  4 07:10 ..
+-rw-r--r-- 1 runner runner 9051111 Dec  4 07:12 demo.gif
+-rw-r--r-- 1 runner runner 4476426 Dec  4 07:11 demo.mp4
+-rw-r--r-- 1 runner runner     659 Dec  4 07:12 encode.log
+-rw-r--r-- 1 runner runner  241428 Dec  4 07:12 poster.png
