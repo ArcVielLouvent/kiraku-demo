@@ -1,0 +1,60 @@
+  · staleTimes
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.6s
+  Running TypeScript ...
+  Finished TypeScript in 6.2s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/8) ...
+  Generating static pages using 3 workers (2/8) 
+  Generating static pages using 3 workers (4/8) 
+  Generating static pages using 3 workers (6/8) 
+✓ Generating static pages using 3 workers (8/8) in 118ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /.well-known/oauth-protected-resource
+├ ƒ /.well-known/oauth-protected-resource/mcp
+├ ƒ /.well-known/security.txt
+├ ƒ /[doc]
+├ ƒ /api/expand
+├ ƒ /api/export
+├ ƒ /api/find
+├ ƒ /api/health
+├ ƒ /api/inbound
+├ ƒ /api/me
+├ ƒ /api/paddle/webhook
+├ ƒ /api/save
+├ ƒ /api/search
+├ ƒ /arena
+├ ƒ /arena/[slug]
+├ ƒ /arena/new
+├ ƒ /auth/callback
+├ ƒ /auth/oauth/[provider]
+├ ƒ /connect
+├ ƒ /dashboard
+├ ƒ /docs
+├ ƒ /download/extension
+├ ƒ /health
+├ ƒ /help
+├ ƒ /llms.txt
+├ ƒ /login
+├ ƒ /mcp
+├ ƒ /oauth/consent
+├ ƒ /oauth/start
+├ ƒ /ranking
+├ ƒ /register
+├ ○ /robots.txt
+├ ƒ /settings
+├ ○ /sitemap.xml
+├ ƒ /support
+└ ƒ /teams
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

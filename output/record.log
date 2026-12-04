@@ -5,5 +5,6 @@
 [ok] restore a low-health item
 [ok] save a page copy
 [ok] add a new item
+[pageerror] Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
 [ok] connect AI tools page
 recorded raw/app-demo.webm
