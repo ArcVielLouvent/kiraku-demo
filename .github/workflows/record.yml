@@ -1,0 +1,43 @@
+name: record-demo
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Site to record'
+        required: false
+        default: 'https://kirakustore.com'
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: node record.mjs
+        env:
+          BASE_URL: ${{ github.event.inputs.base_url }}
+      - name: Encode mp4, gif, poster
+        run: |
+          mkdir -p output
+          ffmpeg -y -loglevel error -i raw/demo.webm -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart output/demo.mp4
+          for cfg in "12 800" "10 720" "8 640"; do
+            set -- $cfg
+            ffmpeg -y -loglevel error -i output/demo.mp4 -vf "fps=$1,scale=$2:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer" output/demo.gif
+            size=$(stat -c%s output/demo.gif)
+            echo "gif $cfg -> $size bytes"
+            [ "$size" -lt 9000000 ] && break
+          done
+          ffmpeg -y -loglevel error -ss 3 -i output/demo.mp4 -frames:v 1 output/poster.png
+          ls -la output
+      - name: Commit output
+        run: |
+          git config user.name recorder
+          git config user.email recorder@users.noreply.github.com
+          git add output
+          git commit -m "demo recording" || true
+          git push
