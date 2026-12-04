@@ -3,5 +3,6 @@
 [ok] dead link
 [ok] restore
 [ok] page copy
-[skip] ai tools: locator.waitFor: Timeout 8000ms exceeded.
+MCP  kirakustore.com/mcp | > tools/call  get_top_items { limit: 3 } |  | #1  JWT middleware (Go)            snippet · auth | #2  Docker prune safely            command · devops | #3  OAuth2 security audit prompt   prompt · auth
+[ok] ai tools
 recorded raw/app-demo.webm
