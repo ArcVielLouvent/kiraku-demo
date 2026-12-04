@@ -90,20 +90,16 @@ await step('add a new item', async () => {
 await shot('added');
 
 await step('connect AI tools page', async () => {
+  // The demo runs locally; show the production address like real users see it.
+  // Rewrite it inside the page response itself so the HTML and React data stay consistent.
+  await ctx.route('**/connect', async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()).split(BASE).join('https://kirakustore.com');
+    await route.fulfill({ response: res, body });
+  });
   await page.goto(`${BASE}/connect`, { waitUntil: 'load' });
   await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
-  await pause(2500); // let React finish hydrating before touching any text
-  // The demo runs locally; show the production address like real users see it.
-  await page.evaluate(({ from, to }) => {
-    const swap = () => {
-      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let n;
-      while ((n = w.nextNode())) if (n.nodeValue.includes(from)) n.nodeValue = n.nodeValue.split(from).join(to);
-    };
-    swap();
-    new MutationObserver(swap).observe(document.body, { subtree: true, childList: true, characterData: true });
-  }, { from: BASE, to: 'https://kirakustore.com' });
-  await pause(2500);
+  await pause(3000);
   await page.mouse.wheel(0, 420);
   await pause(2500);
 });
