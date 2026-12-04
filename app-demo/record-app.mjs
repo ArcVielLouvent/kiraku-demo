@@ -88,17 +88,17 @@ const CARD = (h, p) => `<!doctype html><meta charset="utf-8"><body style="margin
 
 // ---------- scene 0: the hook ----------
 await page.setContent(CARD('Your best prompt is always buried.', 'In old chats. In a notes app. In a gist you forgot.'));
-await pause(2600);
+await pause(1900);
 await page.evaluate(() => { document.getElementById('h').innerHTML = 'KirakuStore keeps it <i>first</i>.'; document.getElementById('p').textContent = 'Prompts, snippets and links, ranked by what you actually use.'; });
-await pause(2600);
+await pause(2000);
 
 // ---------- scene 1: the vault ----------
 await step('open vault', async () => {
   await page.goto(`${BASE}/dashboard`, { waitUntil: 'load' });
   await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
-  await pause(900);
+  await pause(500);
   await cap('Everything you reuse, ranked by how much you use it');
-  await pause(3000);
+  await pause(2200);
 });
 await shot('vault');
 
@@ -106,19 +106,19 @@ await shot('vault');
 await step('copy climbs the ranking', async () => {
   await cap('Copy an item and it climbs the ranking');
   const r = row('Docker prune safely');
-  await center(r); await pause(800);
+  await center(r); await pause(500);
   await glow(r, true);
   const btn = r.getByRole('button', { name: /^Cop(y|ied)$/ });
   await go(btn);
-  for (let i = 0; i < 5; i++) { await pause(420); await btn.click(); }
-  await pause(900);
+  for (let i = 0; i < 5; i++) { await pause(300); await btn.click(); }
+  await pause(600);
   await page.reload({ waitUntil: 'load' });
   await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
-  await pause(800);
+  await pause(500);
   await cap('6 uses later, it is now #2');
   const r2 = row('Docker prune safely');
   await glow(r2, true);
-  await pause(3000);
+  await pause(2300);
   await glow(r2, false);
 });
 await shot('after-copies');
@@ -127,9 +127,9 @@ await shot('after-copies');
 await step('dead link', async () => {
   await cap('Dead links get caught');
   const r = row('Old migration notes');
-  await center(r); await pause(900);
+  await center(r); await pause(500);
   await go(r.getByRole('button', { name: 'Check link' }));
-  await pause(3200);
+  await pause(2400);
 });
 await shot('dead-link');
 
@@ -137,22 +137,10 @@ await shot('dead-link');
 await step('restore', async () => {
   await cap('Stale items fade. One click brings them back');
   const r = row('CSS container query');
-  await center(r); await pause(900);
+  await center(r); await pause(500);
   await go(r.getByRole('button', { name: 'Restore' }));
-  await pause(2400);
+  await pause(1800);
 });
-
-// ---------- scene 5: page copy ----------
-await step('page copy', async () => {
-  await cap('Keep a copy of the page, in case the link dies');
-  const r = row('Reference page');
-  await center(r); await pause(800);
-  await go(r.getByRole('button', { name: 'Details' }));
-  await pause(900);
-  await go(r.getByRole('button', { name: /Save page copy|Refresh copy/ }));
-  await pause(3200);
-});
-await shot('page-copy');
 
 // ---------- scene 6: AI tools + a REAL MCP answer ----------
 let mcpLines = null;
@@ -164,18 +152,18 @@ await step('ai tools', async () => {
   });
   await page.goto(`${BASE}/connect`, { waitUntil: 'load' });
   await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
-  await pause(1200);
+  await pause(700);
   await cap('Now let your AI tools use it');
-  await pause(2200);
+  await pause(1500);
   await cap('One token per tool. You choose what it may do');
   await go(page.locator('input[name="name"]').first());
-  await page.locator('input[name="name"]').first().pressSequentially('Claude Code', { delay: 55 });
-  await pause(500);
+  await page.locator('input[name="name"]').first().pressSequentially('Claude Code', { delay: 35 });
+  await pause(300);
   await go(page.getByRole('button', { name: 'Create token', exact: true }));
   await page.locator('.reveal pre.copy').first().waitFor({ timeout: 8000 });
   const token = (await page.locator('.reveal pre.copy').first().innerText()).trim();
   await center(page.locator('.reveal').first());
-  await pause(2200);
+  await pause(1600);
 
   // Ask the real MCP server for the top items, exactly like an AI tool would.
   const res = await fetch(`${BASE}/mcp`, {
@@ -196,13 +184,13 @@ await step('ai tools', async () => {
   await pause(700);
   await cap('Your AI reads the same ranking, over MCP');
   await term(mcpLines);
-  await pause(5200);
+  await pause(4200);
 });
 await shot('mcp');
 
 // ---------- scene 7: end card ----------
 await page.setContent(CARD('Your best prompt, always <i>first</i>.', 'kirakustore.com'));
-await pause(3000);
+await pause(2300);
 
 await ctx.close();
 await browser.close();
