@@ -58,10 +58,10 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ env.SB_URL }}
           NEXT_PUBLIC_SITE_URL: http://localhost:3100
+        shell: bash
         run: |
           export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${SB_PUB:-$SB_ANON}"
-          npm ci --ignore-scripts
-          npm run build
+          { npm ci --ignore-scripts && npm run build; } 2>&1 | tee /tmp/build.log
           nohup npx next start -p 3100 > /tmp/server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:3100/ >/dev/null && break; sleep 2; done
       - run: npm install
@@ -88,6 +88,7 @@ jobs:
         run: |
           mkdir -p output
           tail -n 80 /tmp/server.log > output/server.log 2>/dev/null || true
+          tail -n 60 /tmp/build.log > output/build.log 2>/dev/null || true
       - name: Commit output
         if: always()
         run: |
