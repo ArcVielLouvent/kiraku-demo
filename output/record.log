@@ -1,9 +1,7 @@
-[ok] login
-[ok] filter by tag
-[ok] copy Docker prune x6 (climbs the ranking)
-[ok] check a dead link
-[ok] restore a low-health item
-[ok] save a page copy
-[ok] add a new item
-[ok] connect AI tools page
+[ok] open vault
+[ok] copy climbs the ranking
+[ok] dead link
+[ok] restore
+[ok] page copy
+[skip] ai tools: locator.waitFor: Timeout 8000ms exceeded.
 recorded raw/app-demo.webm
