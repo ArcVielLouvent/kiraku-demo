@@ -4,6 +4,6 @@
 [ok] check a dead link
 [ok] restore a low-health item
 [ok] save a page copy
-[skip] add a new item: locator.selectOption: Timeout 30000ms exceeded.
+[ok] add a new item
 [ok] connect AI tools page
 recorded raw/app-demo.webm
