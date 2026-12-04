@@ -1,25 +1,25 @@
 ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
 output:
-total 4384
-drwxr-xr-x 2 runner runner    4096 Dec  4 07:11 .
-drwxr-xr-x 7 runner runner    4096 Dec  4 07:10 ..
--rw-r--r-- 1 runner runner 4476426 Dec  4 07:11 demo.mp4
--rw-r--r-- 1 runner runner      76 Dec  4 07:11 encode.log
+total 11132
+drwxr-xr-x 2 runner runner    4096 Dec  4 07:13 .
+drwxr-xr-x 7 runner runner    4096 Dec  4 07:13 ..
+-rw-r--r-- 1 runner runner 9051111 Dec  4 07:13 demo.gif
+-rw-r--r-- 1 runner runner 2092880 Dec  4 07:14 demo.mp4
+-rw-r--r-- 1 runner runner      76 Dec  4 07:14 encode.log
+-rw-r--r-- 1 runner runner  241428 Dec  4 07:13 poster.png
 
 raw:
-total 8836
-drwxr-xr-x 2 runner runner    4096 Dec  4 07:11 .
-drwxr-xr-x 7 runner runner    4096 Dec  4 07:10 ..
--rw-r--r-- 1 runner runner 9039408 Dec  4 07:11 demo.webm
-gif fps=12 w=800 -> 37408913 bytes
-gif fps=10 w=720 -> 29257195 bytes
-gif fps=8 w=640 -> 20292568 bytes
-gif fps=6 w=520 -> 13159628 bytes
-gif fps=5 w=440 -> 9051111 bytes
-total 13460
-drwxr-xr-x 2 runner runner    4096 Dec  4 07:12 .
-drwxr-xr-x 7 runner runner    4096 Dec  4 07:10 ..
--rw-r--r-- 1 runner runner 9051111 Dec  4 07:12 demo.gif
--rw-r--r-- 1 runner runner 4476426 Dec  4 07:11 demo.mp4
--rw-r--r-- 1 runner runner     659 Dec  4 07:12 encode.log
--rw-r--r-- 1 runner runner  241428 Dec  4 07:12 poster.png
+total 3744
+drwxr-xr-x 2 runner runner    4096 Dec  4 07:14 .
+drwxr-xr-x 7 runner runner    4096 Dec  4 07:13 ..
+-rw-r--r-- 1 runner runner 3822418 Dec  4 07:14 demo.webm
+gif fps=12 w=800 -> 16644850 bytes
+gif fps=10 w=720 -> 13251939 bytes
+gif fps=8 w=640 -> 8900749 bytes
+total 11140
+drwxr-xr-x 2 runner runner    4096 Dec  4 07:13 .
+drwxr-xr-x 7 runner runner    4096 Dec  4 07:13 ..
+-rw-r--r-- 1 runner runner 8900749 Dec  4 07:14 demo.gif
+-rw-r--r-- 1 runner runner 2092880 Dec  4 07:14 demo.mp4
+-rw-r--r-- 1 runner runner     708 Dec  4 07:14 encode.log
+-rw-r--r-- 1 runner runner  394519 Dec  4 07:14 poster.png
