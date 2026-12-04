@@ -90,7 +90,9 @@ await step('add a new item', async () => {
 await shot('added');
 
 await step('connect AI tools page', async () => {
-  await page.goto(`${BASE}/connect`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/connect`, { waitUntil: 'load' });
+  await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
+  await pause(2500); // let React finish hydrating before touching any text
   // The demo runs locally; show the production address like real users see it.
   await page.evaluate(({ from, to }) => {
     const swap = () => {
@@ -101,7 +103,7 @@ await step('connect AI tools page', async () => {
     swap();
     new MutationObserver(swap).observe(document.body, { subtree: true, childList: true, characterData: true });
   }, { from: BASE, to: 'https://kirakustore.com' });
-  await pause(3000);
+  await pause(2500);
   await page.mouse.wheel(0, 420);
   await pause(2500);
 });
