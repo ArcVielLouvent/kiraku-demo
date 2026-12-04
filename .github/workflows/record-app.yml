@@ -53,10 +53,19 @@ jobs:
           uid=$(echo "$resp" | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
           echo "seeded user $uid"
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -v uid="$uid" -f app-demo/seed.sql
+      - name: HTTPS proxy for local Supabase (the app requires an https Supabase URL)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq socat openssl
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout "$GITHUB_WORKSPACE/key.pem" -out "$GITHUB_WORKSPACE/cert.pem" -days 2 \
+            -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+          nohup socat OPENSSL-LISTEN:54443,fork,reuseaddr,cert="$GITHUB_WORKSPACE/cert.pem",key="$GITHUB_WORKSPACE/key.pem",verify=0 TCP:127.0.0.1:54321 > /tmp/socat.log 2>&1 &
+          sleep 2
+          curl -sS --cacert "$GITHUB_WORKSPACE/cert.pem" -o /dev/null -w "https proxy -> %{http_code}\n" https://127.0.0.1:54443/auth/v1/health -H "apikey: ${SB_PUB:-$SB_ANON}" || true
       - name: Build and start the app
         working-directory: app/apps/web
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ env.SB_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: https://127.0.0.1:54443
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/cert.pem
           NEXT_PUBLIC_SITE_URL: http://localhost:3100
         shell: bash
         run: |

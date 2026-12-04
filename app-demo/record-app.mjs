@@ -11,6 +11,7 @@ fs.mkdirSync('output/shots', { recursive: true });
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({
+  ignoreHTTPSErrors: true,
   viewport: { width: 1280, height: 720 },
   recordVideo: { dir: 'raw', size: { width: 1280, height: 720 } },
 });
