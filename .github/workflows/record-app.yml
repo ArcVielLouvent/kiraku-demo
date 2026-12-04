@@ -1,0 +1,99 @@
+name: record-app-demo
+# Runs the real KirakuStore app against a LOCAL Supabase seeded with fake data,
+# and records a tour of the features. Needs the secret KIRAKU_READ_TOKEN
+# (fine-grained token, read-only, scoped to the private "kiraku" repo only).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEMO_EMAIL: demo@kiraku.test
+      DEMO_PASSWORD: Demo-pass-12345
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check token
+        run: |
+          if [ -z "${{ secrets.KIRAKU_READ_TOKEN }}" ]; then echo "Missing secret KIRAKU_READ_TOKEN"; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          repository: ArcVielLouvent/kiraku
+          token: ${{ secrets.KIRAKU_READ_TOKEN }}
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase (migrations applied)
+        working-directory: app
+        run: |
+          supabase init --force
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit
+      - name: Read local keys
+        working-directory: app
+        run: |
+          supabase status -o env > /tmp/sb.env
+          get() { grep -E "^$1=" /tmp/sb.env | head -1 | cut -d= -f2- | tr -d '"'; }
+          echo "SB_URL=$(get API_URL)" >> "$GITHUB_ENV"
+          echo "SB_ANON=$(get ANON_KEY)" >> "$GITHUB_ENV"
+          echo "SB_PUB=$(get PUBLISHABLE_KEY)" >> "$GITHUB_ENV"
+          echo "SB_SERVICE=$(get SERVICE_ROLE_KEY)" >> "$GITHUB_ENV"
+          echo "SB_SECRET=$(get SECRET_KEY)" >> "$GITHUB_ENV"
+      - name: Seed demo user and library
+        run: |
+          KEY="${SB_SERVICE:-$SB_SECRET}"
+          resp=$(curl -sS -X POST "$SB_URL/auth/v1/admin/users" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+            -d "{\"email\":\"$DEMO_EMAIL\",\"password\":\"$DEMO_PASSWORD\",\"email_confirm\":true,\"user_metadata\":{\"full_name\":\"Demo\"}}")
+          uid=$(echo "$resp" | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
+          echo "seeded user $uid"
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -v uid="$uid" -f app-demo/seed.sql
+      - name: Build and start the app
+        working-directory: app/apps/web
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ env.SB_URL }}
+          NEXT_PUBLIC_SITE_URL: http://localhost:3100
+        run: |
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="${SB_PUB:-$SB_ANON}"
+          npm ci --ignore-scripts
+          npm run build
+          nohup npx next start -p 3100 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:3100/ >/dev/null && break; sleep 2; done
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Record
+        env:
+          BASE_URL: http://localhost:3100
+        run: mkdir -p output && node app-demo/record-app.mjs 2>&1 | tee output/record.log
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Encode
+        shell: bash
+        run: |
+          ffmpeg -y -loglevel error -ss 0.8 -i raw/app-demo.webm -vf "fps=30,scale=1280:-2" -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart output/app-demo.mp4
+          for cfg in "10 720" "8 640" "6 520" "5 440"; do
+            set -- $cfg
+            ffmpeg -y -loglevel error -i output/app-demo.mp4 -vf "fps=$1,scale=$2:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse=dither=bayer" output/app-demo.gif
+            size=$(stat -c%s output/app-demo.gif)
+            if [ "$size" -lt 9000000 ]; then break; fi
+          done
+          ls -la output
+      - name: Save diagnostics (no secrets)
+        if: always()
+        run: |
+          mkdir -p output
+          tail -n 80 /tmp/server.log > output/server.log 2>/dev/null || true
+      - name: Commit output
+        if: always()
+        run: |
+          git config user.name recorder
+          git config user.email recorder@users.noreply.github.com
+          git add output
+          git commit -m "app demo recording" || true
+          git pull --rebase || true
+          git push
